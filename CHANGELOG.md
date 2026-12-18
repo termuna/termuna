@@ -6,6 +6,44 @@ versioning: [SemVer](https://semver.org/) once we hit 0.2 (M2).
 
 ## [Unreleased]
 
+## [0.2.24] - 2026-12-18
+
+### Fixed: coming back to a session on another machine shows the program as it was
+
+Switching to another session and back to one hosted elsewhere (Claude
+Code running on a Linux box, watched from a Mac) brought back only a
+shell prompt or a black screen, and scrolling in the program no longer
+worked: the window re-attached on a replay of the mirror's log, which
+keeps nothing of a full-screen program's alternate screen, and the
+mirror had no picture of its own to offer instead. A mirror now keeps
+its own picture of every far pane (ADR 0022's snapshot, for mirrors),
+fed with everything the far host sends and sized by its layout, so
+coming back is one frame: the alternate screen, the cursor, the scroll
+region and the mouse and paste modes exactly as they were, at once.
+
+### Changed: a new session on a machine reached directly opens sooner
+
+A mirror dials the addresses that answered a direct handshake in the
+last ten minutes before it looks for others, and looks on the LAN and
+on the tailnet at the same time, so opening a further session on a
+host already reached directly costs one round trip instead of a
+second of discovery. A tab opened from a mirror measured 3 ms from the
+command to the layout that names it (`tests/relay_mirror.rs`).
+
+### Changed: the continuity panel leads with the connection
+
+A card at the head of the panel names the machine running the session,
+the path this device takes to it as a badge (`Direct · LAN · 1 ms` in
+the live colour, `Relay · 38 ms`, `Connecting…` in amber, `Local` for a
+session on this machine) and whether it is end-to-end encrypted; the
+loose path line is gone. On a Mac the take-back key reads ⌘⇧K.
+
+### Changed: a far program retitling its tab is logged at debug
+
+A mirror logged "remote tree absorbed" at info for every layout the
+far host sent, once a second while Claude Code's spinner retitles its
+tab.
+
 ## [0.2.23] - 2026-12-18
 
 ### Fixed: a mirror on a direct link no longer breaks the session for everyone
