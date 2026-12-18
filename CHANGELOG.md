@@ -6,6 +6,85 @@ versioning: [SemVer](https://semver.org/) once we hit 0.2 (M2).
 
 ## [Unreleased]
 
+## [0.2.25] - 2026-12-18
+
+### Fixed: restarting a daemon that runs as a systemd service keeps the running programs
+
+`systemctl --user restart termuna-daemon` ended every shell and every
+program in them: the daemon hung up its terminals on SIGTERM, and
+systemd ends whatever is left in a unit's cgroup when the unit stops,
+so even a correct handoff lost them. Now a daemon inside a service
+starts each shell in a systemd scope of its own (`systemd-run --user
+--scope`, where a user manager answers), so stopping the unit does not
+reach it; on SIGTERM it hands the shells to a successor it starts
+outside the unit and exits, and the unit's next instance adopts them
+from that successor. A daemon that has handed off exits at once rather
+than waiting on its history flush until systemd kills the unit. A
+`systemctl --user stop` leaves the shells running under that detached
+successor. Tested with real daemons and a live shell across a
+SIGTERM and the next instance.
+
+### Fixed: the session key is never logged, and Termuna's files are private
+
+The daemon logged every session's full share URL, `#k=` key fragment
+included, at info. It logs the session id only. Session logs,
+`.cloudurl` files, the vault, the config file, the macOS daemon log
+and `.termuna-uploads` folders were readable by other users (664/775);
+the daemon now creates its files 0600 and directories 0700 (shells keep
+the user's own umask), and existing ones are made private at start. Key
+fragments in daemon logs an older build wrote are cut at start.
+
+### Fixed: after a daemon restart the window returns to the session it was in
+
+When the daemon connection dropped and the session's programs had
+ended with it, the window walked back into a new empty session and
+kept showing the old session's web link. It now reopens the same
+session, with a fresh shell, and says that its programs ended. A new
+session no longer shows the previous one's link or viewers while it is
+made.
+
+### Fixed: smaller things from the first QA pass
+
+A session's age in the sidebar is when it was last used (its last
+input or output), kept across daemon restarts and handoffs: it read
+"147d" for one ended minutes before, and then "now" for every session
+after a restart. A window that would open larger than the screen (a
+size remembered from a bigger one, or the default on a 1280x800
+screen) is fitted to it as it opens. The attach log line gives the
+switch's own latency (`switch_ms`).
+
+### Fixed: a newer window never replaces the running daemon by itself
+
+0.2.24 restarted a daemon older than itself as soon as it attached,
+and the handoff (ADR 0008) went ahead even when that daemon ran as a
+systemd service: the old daemon stepped aside, the service unit
+stopped behind it, and systemd ended every process left in the unit,
+running programs included (two Claude Code sessions on a Linux host,
+2026-12-18). Now the window attaches to whatever daemon is running,
+whatever its version, and only offers the restart (Settings, About,
+and the panel's daemon line). A daemon inside a systemd service
+refuses to hand its shells to a successor started outside the unit,
+the successor gives up and the shells keep running, and the window
+says what a restart from there would end and the command that does it
+safely (`systemctl --user restart <unit>`). Tested with two real
+daemons and a live shell: refused inside a service, handed over alive
+outside one.
+
+### Fixed: icons show on Linux without a GPU
+
+Under Xvfb or software OpenGL every icon came out blank: wgpu's
+OpenGL backend draws only one canvas per view, and the CPU renderer
+iced falls back to clips small canvases to nothing. On Linux the
+window now asks wgpu for Vulkan and falls back to the CPU renderer
+rather than OpenGL, and draws icons and the wordmark as images
+rasterized on the CPU, which every renderer shows. macOS and Windows
+keep the GPU canvases.
+
+### Changed: the connection card's details
+
+"Connecting…" is amber, as a link coming up is a state to wait out,
+not a fault, and a machine name too long for the card ends in "…".
+
 ## [0.2.24] - 2026-12-18
 
 ### Fixed: coming back to a session on another machine shows the program as it was
