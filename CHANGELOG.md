@@ -6,6 +6,119 @@ versioning: [SemVer](https://semver.org/) once we hit 0.2 (M2).
 
 ## [Unreleased]
 
+## [0.2.21] - 2026-12-18
+
+### Added: sessions on the same LAN or tailnet connect directly, not through the relay
+
+A Mac watching a session that a machine on the same network (or the
+same Tailscale tailnet) hosts now connects straight to that machine
+instead of sending every keystroke and frame through Termuna Cloud and
+back (ADR 0023). The frames and their end-to-end encryption are the
+relay's own; before any of them, both sides prove they hold the
+session's key, so a direct link answers only the account's own
+devices. The host listens only on its LAN and tailnet addresses,
+announces itself on the LAN (`_termuna._tcp`) and is found over
+Tailscale from `tailscale status`. If the direct link drops, the
+session carries on through the relay at once, and moves back when a
+direct path answers again. The Continuity panel says which path is in
+use and how fast it is: `direct · LAN 2 ms`, `relay · 38 ms`. Two
+switches on the Account screen, "Direct on this network" and "Direct
+over Tailscale" (`[cloud] direct_lan`, `direct_tailscale`), both on.
+Both machines need this release.
+
+### Fixed: trackpad scrolling
+
+A trackpad reports a few pixels per event, and each event was read on
+its own: a fraction of a line, truncated to nothing, so a slow swipe
+did not scroll at all, while over vim or htop every event became a
+wheel report and a gentle swipe sent dozens. The fractions now add up,
+so a swipe moves as far as the fingers did, in the scrollback, in a
+full-screen program and for Cmd/ctrl+wheel zoom alike.
+
+### Changed: closing a tab's last pane asks first when something runs in it
+
+The close-pane key (Cmd+W on a Mac, Ctrl+Shift+W elsewhere) on a tab
+with one pane now asks the same question as the tab's close button
+when a program is still running there, instead of ending it.
+
+### Fixed: typing into a session on another machine no longer comes out in lumps
+
+The daemon's socket to the relay, on the machine hosting a session and
+on the one watching it, now sends every frame at once
+(`TCP_NODELAY`). With Nagle's algorithm on, a keystroke waited for the
+previous one to be acknowledged, and the far side's delayed ACK (up
+to 200 ms on macOS) turned fast typing into bursts. Both daemons need
+this release for the whole path.
+
+### Added: Cmd+V pastes an image or a copied file into a session on another machine
+
+A screenshot on the clipboard pasted into a pane (Cmd+V on a Mac,
+Ctrl+Shift+V elsewhere) now reaches the program where it runs: the
+image goes over the session's own sealed lane to the machine hosting
+it, is written beside the pane's working directory there
+(`.termuna-uploads/`), and the path it was written to is typed into
+the pane, as a bracketed paste when the program asked for one. Claude
+Code on a Linux box, watched from a Mac, gets the screenshot as an
+attachment. Before, only the agent chat took an image, and wrote it
+to a temp file on the Mac, a path the host could not open; the chat
+now sends it to the host too. A file copied in Finder pastes as its
+path instead of its bare name.
+
+### Changed: a file dropped on a pane on this machine types its path
+
+Dragging a file onto a pane whose shell runs here inserts the path,
+quoted when it needs quoting, as every terminal does; before it tried
+to send the file over the shell to the same machine. On a session
+mirrored from another machine an image is sent the way a pasted one
+is, and any other file, and every file on an SSH pane, still rides the
+in-band file lane.
+
+### Changed: no multi-line paste question when the program takes a bracketed paste
+
+The "paste these lines?" card no longer stops a paste into a program
+that asked for bracketed paste (Claude Code, a shell since bash 5.1
+and zsh 5.1, vim): there the lines arrive as one paste and nothing
+runs until Enter. A program without bracketed paste still gets the
+question, which is Ghostty's rule as well.
+
+### Fixed: Option types on a Mac again (`@`, `{`, `[`, `|`, `\`, `~`)
+
+On macOS every Option press went to the shell as Alt, an ESC in front
+of the character, so on a Croatian, German or any other layout that
+puts `@ { } [ ] | \ ~` on Option those characters could not be typed:
+Option+L on a German keyboard sent `ESC @`. Option now composes, as it
+does in every other Mac app; a press whose composition gives nothing
+new (Option+Enter, the newline Claude Code reads) is still Alt. Dead
+keys (Option+e, then e) give `é`. Option+Left and Option+Right move by
+word and Option+Backspace deletes one, as in Terminal.app, iTerm2 and
+Ghostty.
+
+### Added: `[terminal] macos_option_as_alt`, Option as Alt per side
+
+`none` (the default), `left`, `right` or `both`, the same choice
+iTerm2 and Ghostty offer, in Settings, Terminal, keyboard on a Mac:
+the side named is Alt/Meta for emacs, readline and TUIs, and sends ESC
+and the key's own letter (`ESC b`, not `ESC ∫`). Per machine: it
+follows the keyboard, not the account.
+
+### Changed: on a Mac the app's keys are on Command, and Command never reaches the shell
+
+A Mac now starts from its own keymap: Cmd+C copies a selection
+(nothing without one), Cmd+V pastes, Cmd+T, Cmd+W, Cmd+D and
+Shift+Cmd+D open tabs and splits, Cmd+F searches, Cmd+K clears the
+scrollback and the screen, Cmd+A selects everything, Cmd+= / Cmd+- /
+Cmd+0 zoom, Cmd+1..9 pick a tab, Cmd+[ and Cmd+] walk panes and
+Shift+Cmd+[ / ] walk tabs, Cmd+Up and Cmd+Down jump between commands,
+Cmd+click opens a link and Cmd+wheel zooms. Cmd+Left, Cmd+Right and
+Cmd+Backspace go to the start and end of the line and delete to its
+start. Every other Command press is the app's or nobody's: none is
+typed into the program any more. Control is the program's again:
+ctrl+k kills to the end of the line instead of opening the palette,
+which is Shift+Cmd+P on a Mac. A keymap a Mac wrote before keeps
+working beside the new keys, and a Mac's Command keymap arriving on
+Linux or Windows through the account binds nothing there. Linux and
+Windows keep the keymap they had.
+
 ## [0.2.20] - 2026-10-02
 
 ### Changed: closing a tab that still runs something asks with the app's own dialog
