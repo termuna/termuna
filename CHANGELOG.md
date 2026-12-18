@@ -6,6 +6,21 @@ versioning: [SemVer](https://semver.org/) once we hit 0.2 (M2).
 
 ## [Unreleased]
 
+## [0.2.22] - 2026-12-18
+
+### Fixed: the direct listener no longer opens on container and VM bridges
+
+0.2.21's direct listener (ADR 0023) took every private address on the
+machine, so a host with Docker, libvirt, LXC/LXD/Incus or Kubernetes
+listened on port 7319 on dozens of bridge interfaces (`docker0`,
+`br-*`, `virbr0`, ...). It now listens only on a running network card
+with a private address (one with a device behind it, or the one the
+default route leaves through) and on Tailscale's addresses; bridges,
+veths, overlays, tunnels and interfaces without carrier are skipped.
+`[cloud] direct_interfaces = ["enp5s0", "tailscale0"]` names the only
+interfaces to use instead, and the daemon logs the addresses it
+listens on whenever the set changes.
+
 ## [0.2.21] - 2026-12-18
 
 ### Added: sessions on the same LAN or tailnet connect directly, not through the relay
