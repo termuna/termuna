@@ -6,6 +6,30 @@ versioning: [SemVer](https://semver.org/) once we hit 0.2 (M2).
 
 ## [Unreleased]
 
+## [0.2.23] - 2026-12-18
+
+### Fixed: a mirror on a direct link no longer breaks the session for everyone
+
+In 0.2.21 and 0.2.22 a direct link (ADR 0023) took the host's one seat
+for the relay's viewers instead of a seat of its own. Opening that
+seat closed the host's bridge to the relay ("relay closed; retrying"),
+the bridge reconnecting closed the direct link in turn, and the Mac's
+mirror kept switching, backing off for up to a minute at a time, with
+the pane frozen on "connecting" and keystrokes going nowhere, on the
+relay too. A direct viewer now has a seat of its own and the bridge is
+left alone; a mirror whose link held resets its reconnect backoff; and
+switching direct on in the window reaches a mirror already on the
+relay without reopening it. Covered end to end against a stand-in
+relay: relay only, relay then direct, and direct from the start.
+
+### Added: the macOS daemon writes a log
+
+The daemon the Mac app starts now logs to
+`~/Library/Logs/Termuna/daemon.log` (Console.app shows it; moved to
+`daemon.log.1` past 10 MB), and mirrors say at info level which path
+they are on and why they change it ("mirror on the relay", "a direct
+path answered the probe", "direct link ended; taking the relay").
+
 ## [0.2.22] - 2026-12-18
 
 ### Fixed: the direct listener no longer opens on container and VM bridges
