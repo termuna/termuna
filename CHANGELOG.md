@@ -6,6 +6,38 @@ versioning: [SemVer](https://semver.org/) once we hit 0.2 (M2).
 
 ## [Unreleased]
 
+## [0.2.26] - 2026-12-19
+
+### Fixed: a share-link viewer is told who holds the keyboard when it joins
+
+The daemon's link to Termuna Cloud only reported keyboard changes, never
+the standing state, so a viewer that opened a share link while the
+owner had held the keyboard since the daemon connected drew no "Ask for
+the keyboard" chip, and every key it typed was dropped without a word
+(board#435). The daemon now states the holder and the open asks each
+time it connects or reconnects to the relay, the way a window that
+attaches is told; the relay passes them to every viewer that joins.
+
+### Fixed: Ctrl+Space sends NUL
+
+Ctrl+Space typed a plain space, so emacs and readline set-mark, tmux
+prefixes on it and `<C-Space>` mappings in vim never fired (board#434).
+It sends NUL, and ESC NUL with Alt, as xterm does. Ctrl+Backspace sends
+^H, as xterm and GNOME Terminal do, for shells that bind it to delete a
+word; Backspace alone is unchanged.
+
+### Fixed: the window keeps Termuna's files private too
+
+0.2.25 made the daemon's files private, but on macOS the window, which
+runs with the usual 022 umask, wrote the connections vault back as 0644
+the next time it saved it, and `~/Library/Logs/Termuna` and a
+`daemon.log` an older build created stayed readable by other users
+(board#433). Every file Termuna keeps for itself (the vault and its key,
+known hosts, config, session files, history, device key, sync state) is
+now written 0600 whatever the umask, and its folders 0700; an agent's
+config that Termuna edits keeps the mode it had. The window and the
+daemon make the macOS log folder and the daemon logs private at start.
+
 ## [0.2.25] - 2026-12-18
 
 ### Fixed: restarting a daemon that runs as a systemd service keeps the running programs
