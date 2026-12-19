@@ -6,6 +6,21 @@ versioning: [SemVer](https://semver.org/) once we hit 0.2 (M2).
 
 ## [Unreleased]
 
+## [0.2.27] - 2026-12-19
+
+### Fixed: your own phone's request for the keyboard no longer makes it a guest
+
+When the owner's own phone asked for the keyboard, the daemon filed the
+request as a share-link guest's ("Input link asks…"). Giving it the
+keyboard handed it to a guest, the phone's keys (which the relay marks
+as the owner's) were then dropped, and the keyboard stayed with a guest
+nobody could type as (board#436). A request from one of the owner's own
+devices is now the owner's: it is answered that the owner never needs
+to ask, and the phone types while the owner holds the keyboard, as the
+owner's windows do. The session panel also refreshes its list of
+screens the moment someone asks, so the asking device's row no longer
+appears seconds later and moves the card's Give button.
+
 ## [0.2.26] - 2026-12-19
 
 ### Fixed: a share-link viewer is told who holds the keyboard when it joins
