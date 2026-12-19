@@ -6,6 +6,27 @@ versioning: [SemVer](https://semver.org/) once we hit 0.2 (M2).
 
 ## [Unreleased]
 
+## [0.2.28] - 2026-12-19
+
+### Fixed: a share-link guest who asks for the keyboard before typing is heard
+
+A guest on a "View and type" link who clicked "Ask for the keyboard"
+before typing anything got no answer: the desktop showed no card and
+the browser gave up after ten seconds (board#438). The daemon only
+counted a viewer behind the relay as present once it had typed, and
+dropped an ask from one that was not. An ask now makes the viewer
+present, so the card appears with the guest's name and the browser is
+told its ask stands. Asks over the relay are logged at debug.
+
+After the owner gave the keyboard to a browser on a link, a reload of
+that browser, or a second browser on the session's links, was locked
+out: every browser behind the relay is one party to the daemon, so its
+ask was refused as "already holds", which no browser types on. That
+ask is now answered as given, and the browser types. An ask a browser
+replaces with a new one is now closed by name, so the desktop no longer
+shows a second notice for it and a viewer that joins later is not
+shown it.
+
 ## [0.2.27] - 2026-12-19
 
 ### Fixed: your own phone's request for the keyboard no longer makes it a guest
