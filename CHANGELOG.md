@@ -6,6 +6,17 @@ versioning: [SemVer](https://semver.org/) once we hit 0.2 (M2).
 
 ## [Unreleased]
 
+## [0.2.30] - 2026-12-20
+
+### Fixed: keys pressed at a confirmation card no longer reach the tab under it
+
+While "Close this tab?" or another confirmation card was up, every key
+went to the program in the tab: an Enter meant for the card submitted
+Claude Code's prompt, and typed text landed in the shell (board#442).
+Every card over the window now keeps the keyboard. Enter answers
+nothing, Escape still closes the card, and Tab moves between a form's
+fields.
+
 ## [0.2.29] - 2026-12-20
 
 ### Fixed: a keyboard request says when that browser joined
