@@ -6,6 +6,29 @@ versioning: [SemVer](https://semver.org/) once we hit 0.2 (M2).
 
 ## [Unreleased]
 
+## [0.2.29] - 2026-12-20
+
+### Fixed: a keyboard request says when that browser joined
+
+A request for the keyboard from a browser on a share link said, for
+example, "joined 33s ago" for a browser that had joined two seconds
+before: that was the age of the daemon's one connection to Termuna
+Cloud, which every browser shares (board#440). With a relay that
+stamps the browser's own join age on its request, the card and the
+pane notice now give that browser's; with an older relay they read as
+before.
+
+### Fixed: a second export of the day no longer replaces the first
+
+"Export your data" proposed the same file name for every export of a
+day and wrote over an earlier archive without a word, and a readable
+archive, which holds plaintext history, had the same name as a sealed
+one (board#441). A readable archive is now named
+`termuna-export-readable-YYYY-MM-DD.tar.gz`, and a proposed name that
+is taken gets a number (`termuna-export-YYYY-MM-DD-2.tar.gz`). A file
+you pick in the save dialog, which asks before replacing, is still
+yours to replace.
+
 ## [0.2.28] - 2026-12-19
 
 ### Fixed: a share-link guest who asks for the keyboard before typing is heard
