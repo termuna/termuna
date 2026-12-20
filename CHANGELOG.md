@@ -6,6 +6,32 @@ versioning: [SemVer](https://semver.org/) once we hit 0.2 (M2).
 
 ## [Unreleased]
 
+## [0.2.31] - 2026-12-20
+
+### Fixed: output can no longer start a file download by itself
+
+Any output a pane showed that contained a trzsz "send a file" trigger
+(a `cat` of a hostile file, an MOTD, a log line, as well as a `tsz` you
+typed) made the daemon take over the pane and save an attacker-named
+file into your downloads folder, with no question and no way to turn
+it off (board#381). Only a transfer this side asked for is answered by
+itself now: a drop, or the pane menu's Download. Any other is named in
+the pane in amber ("a program on this host offered to send a file
+(tsz). Nothing was taken."), its bytes keep going to the screen and
+your keys to the shell, and the pane menu's "accept the offered file"
+takes it once. `[terminal] accept_uninvited_transfers = true`, or a
+host card's "Accept files a program on this host sends unasked",
+brings back the old one-step `tsz`.
+
+### Fixed: a Windows install no longer claims to be up to date
+
+Termuna stopped shipping a Windows installer until it can be signed,
+but every Windows install kept saying its own version "is the newest
+release we know of" (board#374). When a newer release has no build for
+this platform, Settings → About now says so: on Windows, that the
+release is out, that Windows builds are paused until the installer is
+signed, and which version this copy stays at.
+
 ## [0.2.30] - 2026-12-20
 
 ### Fixed: keys pressed at a confirmation card no longer reach the tab under it
